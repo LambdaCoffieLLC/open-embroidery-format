@@ -5,13 +5,13 @@ edition = "2021"
 # The lowest that builds it: f64::from_bits in a const is 1.83 (and the error
 # types implement core::error::Error, 1.81).
 rust-version = "1.83"
-# To be published to crates.io (owner decision 2026-12-22) from the public
-# mirror, github.com/LambdaCoffieLLC/open-embroidery-format; not published yet.
+# Not on crates.io yet (owner decision 2026-12-22: it will be). Depend on it
+# through git (README.md).
+publish = false
 license = "Apache-2.0"
 description = "Open Embroidery Format (.oed designs, .oef fonts): reader, writer and validator. A Rust port of the reference implementation, @threadready/oef."
 repository = "https://github.com/LambdaCoffieLLC/open-embroidery-format"
 homepage = "https://threadready.com/oef"
-documentation = "https://docs.rs/oef-codec"
 readme = "README.md"
 keywords = ["embroidery", "oef", "no-std"]
 categories = ["encoding", "parser-implementations", "no-std"]
