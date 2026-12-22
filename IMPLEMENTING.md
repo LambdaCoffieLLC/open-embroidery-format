@@ -41,8 +41,11 @@ is about 200 lines, as in the Python example below.
    don't need to unzip anything to tell an OEF file from another ZIP.
 2. **Open the ZIP through its central directory** ([§2.1](./spec/SPEC.md#21-container)).
    Entries are stored or deflated, never encrypted, and never ZIP64. Refuse
-   unsafe names (`..`, a leading `/`) and implausible compression ratios
-   ([§12](./spec/SPEC.md#12-security-considerations)).
+   unsafe names (`..`, a leading `/`). Files are untrusted
+   ([§12](./spec/SPEC.md#12-security-considerations)): before inflating
+   anything, bound each entry's size and the package's total, and refuse
+   implausible compression ratios. The reference implementation allows
+   256 MiB an entry, 1 GiB in all, and a ratio of 1000 for entries over 1 MiB.
 3. **Read `manifest.json`** ([§2.4](./spec/SPEC.md#24-manifestjson)). Check
    that `oef` has a major version you implement
    ([§2.5](./spec/SPEC.md#25-versioning)), and that `type` agrees with
@@ -58,12 +61,18 @@ is about 200 lines, as in the Python example below.
    document units: `mm = value / unitsPerMm`. Most machine-derived files use
    `unitsPerMm: 10` (0.1 mm). **y grows down** ([§4.2](./spec/SPEC.md#42-coordinates-and-angles)).
 6. **Sew a design** ([§8.3](./spec/SPEC.md#83-what-to-sew)):
-   - If the design has a top-level `stitches` program, that is the whole design.
+   - If the design has a top-level `stitches` program and it is current (its
+     `sourceDigest` matches the design digest), that is the whole design.
    - Otherwise walk the top-level `objects` in order and skip `hidden` ones.
      Take each object's `stitches`: a cache, already in document coordinates.
      A `stitches`-type object is different: its program is in its local
-     frame, so apply its `transform`. Add a `color` op where the thread
-     changes, and honour `trimAfter` and `stopBefore`.
+     frame, so apply its `transform`.
+   - Join them as §8.3 says. Add a `color` op where the thread changes.
+     Between objects, jump from where the last one ended to where the next
+     one starts. Trim before the jump when the previous object has
+     `trimAfter`, or when the jump is longer than `machine.trimJumpLength`.
+     Add a `stop` after the jump for `stopBefore`. A `stitches`-type object
+     is joined as it is: its program says how it starts.
    - An object with no stitches needs a stitch generator (level 3). A
      stitch-only reader skips it and warns.
    - Ops you don't know: skip them and warn ([§5.1](./spec/SPEC.md#51-operations)).
@@ -75,9 +84,12 @@ is about 200 lines, as in the Python example below.
 
 **Caches and digests.** A cache carries `sourceDigest`: a SHA-256 of the
 owner's JSON in RFC 8785 canonical form ([§4.8](./spec/SPEC.md#48-digests)). A
-reader that only sews (levels 1 and 2) may use caches without checking them.
-An editor (level 4) must check them, and must drop or regenerate a cache when
-it changes the object.
+reader that can compute digests should check them, and treat a mismatch as
+stale: regenerate the stitches if it can, otherwise warn before sewing them
+([§5.4](./spec/SPEC.md#54-caches)). A reader that cannot compute digests
+can't tell a stale cache from a current one, so it should say it is sewing
+caches it has not checked. An editor (level 4) must check digests, and must
+drop or regenerate a cache when it changes the object.
 
 ## Writing a machine file as `.oed`
 
@@ -85,7 +97,8 @@ A design converted from a machine file has no objects to regenerate from
 ([§8.4](./spec/SPEC.md#84-stitch-only-designs)). Write:
 
 - `mimetype`, first and **stored** (not deflated), with no extra field;
-- `manifest.json`, with a `parts` entry for every other ZIP entry;
+- `manifest.json`, with a `parts` entry for every ZIP entry except
+  `mimetype`, `manifest.json` itself and directory entries;
 - `metadata.json`, with at least a `title`, and a `license` when you know it;
 - `design.json`: `unitsPerMm` matching the source (10 for 0.1 mm), one
   `threads` entry per colour, and one `stitches` object per colour block,
@@ -113,12 +126,14 @@ machine stop with a reason as a `stop` op.
 
 [`examples/python/oef_read.py`](./examples/python/oef_read.py) is a complete
 level 1 reader that uses the standard library only. It identifies the file,
-checks the manifest, expands packed programs, and sews a design from its
-stored stitches:
+checks the manifest and the ZIP's sizes, expands packed programs, and sews
+a design from its stored stitches. It does not compute digests, so it
+sews caches without checking them and warns that it has:
 
 ```bash
 python3 oef_read.py design.oed               # a summary: threads, objects, stitch count
 python3 oef_read.py --csv design.oed > p.csv # every needle position in mm, with its colour
+python3 oef_read.py --ops design.oed         # the joined stitch program, as JSON
 python3 oef_read.py font.oef                 # glyphs and stitch sizes
 ```
 

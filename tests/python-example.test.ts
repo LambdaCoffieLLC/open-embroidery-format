@@ -102,6 +102,88 @@ describe.skipIf(!python)('examples/python/oef_read.py', () => {
         expect(r.stdout).toContain('stitch sizes: 1in (25.4 mm)');
     });
 
+    /** Two runs from their caches, the second starting at `start`, with `trimJumpLength` 30 (3 mm). */
+    function twoRuns(start: [number, number], first: Record<string, unknown> = {}, second: Record<string, unknown> = {}): OefDesignDocument {
+        return {
+            unitsPerMm: 10,
+            machine: { trimJumpLength: 30 },
+            threads: [{ id: 't1', color: '#1F3A93' }],
+            objects: [
+                { id: 'a', type: 'run', thread: 't1', path: 'M 0 0 L 10 0', stitches: { ops: [{ op: 'color', thread: 't1' }, { op: 'stitch', xy: [0, 0, 5, 0, 10, 0] }] }, ...first },
+                {
+                    id: 'b',
+                    type: 'run',
+                    thread: 't1',
+                    path: `M ${start[0]} ${start[1]} L ${start[0] + 10} ${start[1]}`,
+                    stitches: { ops: [{ op: 'color', thread: 't1' }, { op: 'stitch', xy: [...start, start[0] + 10, start[1]] }] },
+                    ...second,
+                },
+            ],
+        } as OefDesignDocument;
+    }
+
+    function opsOf(doc: OefDesignDocument, name: string): { ops: unknown[]; stderr: string } {
+        const pkg = createDesignPackage(doc, { metadata: { title: name }, generator: TEST_GENERATOR, ...FIXED_DATES });
+        const file = join(dir, `${name}.oed`);
+        writeFileSync(file, writeOefPackage(pkg, { packStitches: false }));
+        const r = run(['--ops', file]);
+        expect(r.status, r.stderr).toBe(0);
+        return { ops: JSON.parse(r.stdout) as unknown[], stderr: r.stderr };
+    }
+
+    const A = { op: 'stitch', xy: [0, 0, 5, 0, 10, 0] };
+    const COLOR = { op: 'color', thread: 't1' };
+
+    it('travels between cached objects as §8.3 says: a trim before a jump longer than trimJumpLength', () => {
+        const { ops, stderr } = opsOf(twoRuns([200, 0]), 'far');
+        expect(ops).toEqual([COLOR, A, { op: 'trim' }, { op: 'jump', xy: [200, 0] }, { op: 'stitch', xy: [200, 0, 210, 0] }]);
+        expect(stderr).toContain('without checking their digests');
+    });
+
+    it('jumps without a trim when the next object is close, and trims for trimAfter', () => {
+        expect(opsOf(twoRuns([20, 0]), 'near').ops).toEqual([COLOR, A, { op: 'jump', xy: [20, 0] }, { op: 'stitch', xy: [20, 0, 30, 0] }]);
+        expect(opsOf(twoRuns([20, 0], { trimAfter: true }), 'trim-after').ops).toEqual([
+            COLOR, A, { op: 'trim' }, { op: 'jump', xy: [20, 0] }, { op: 'stitch', xy: [20, 0, 30, 0] },
+        ]);
+    });
+
+    it('stops after the travel for stopBefore, and adds no second trim after one the cache has', () => {
+        expect(opsOf(twoRuns([20, 0], {}, { stopBefore: true }), 'stop').ops).toEqual([
+            COLOR, A, { op: 'jump', xy: [20, 0] }, { op: 'stop' }, { op: 'stitch', xy: [20, 0, 30, 0] },
+        ]);
+        const trimmed = twoRuns([200, 0], { trimAfter: true });
+        (trimmed.objects[0]!.stitches as { ops: unknown[] }).ops.push({ op: 'trim' });
+        expect(opsOf(trimmed, 'trimmed').ops).toEqual([COLOR, A, { op: 'trim' }, { op: 'jump', xy: [200, 0] }, { op: 'stitch', xy: [200, 0, 210, 0] }]);
+    });
+
+    it('skips an op it does not know, with a warning, and counts sequins as penetrations', () => {
+        const doc = stitchOnlyDesign();
+        (doc.objects[0]!.stitches as { ops: unknown[] }).ops.push({ op: 'future', xy: [1, 2] }, { op: 'sequin', xy: [3, 3, 4, 4] });
+        const pkg = createDesignPackage(doc, { metadata: { title: 'Future' }, generator: TEST_GENERATOR, ...FIXED_DATES });
+        const file = join(dir, 'future.oed');
+        writeFileSync(file, writeOefPackage(pkg, { packStitches: false }));
+        const csv = run(['--csv', file]);
+        expect(csv.status).toBe(0);
+        expect(csv.stderr).toContain('ops this reader does not know (future)');
+        expect(csv.stdout).not.toContain('future');
+        expect(csv.stdout).toContain('0.3,0.3,sequin');
+        expect(run([file]).stdout).toContain('stitches: 72 penetrations');
+    });
+
+    it('refuses an entry with an implausible compression ratio before inflating it (§12)', () => {
+        const file = join(dir, 'bomb.oed');
+        writeFileSync(
+            file,
+            writeZip([
+                { name: 'mimetype', data: new TextEncoder().encode('application/vnd.oef.design+zip'), compression: 'store' },
+                { name: 'assets/zeros.bin', data: new Uint8Array(24 * 1024 * 1024) },
+            ]),
+        );
+        const r = run([file]);
+        expect(r.status).toBe(1);
+        expect(r.stderr).toContain('implausible compression ratio');
+    });
+
     it('refuses a ZIP that is not an OEF package', () => {
         const file = join(dir, 'other.zip');
         writeFileSync(file, writeZip([{ name: 'readme.txt', data: new TextEncoder().encode('hello') }]));
