@@ -12,14 +12,8 @@ reading never panics on input. Rust 1.83 or later (`rust-version`).
 
 ## Depending on it
 
-From crates.io:
-
-```toml
-[dependencies]
-oef-codec = "0.1"
-```
-
-or from the public repository, pinned to a tag:
+It is not on crates.io yet. Depend on it through the public repository,
+pinned to a tag or a `rev`:
 
 ```toml
 [dependencies]

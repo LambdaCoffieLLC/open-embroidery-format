@@ -29,8 +29,8 @@ versions make no compatibility promise. Changes are listed in
 |---|---|
 | Specification | <https://threadready.com/oef> |
 | Source | <https://github.com/LambdaCoffieLLC/open-embroidery-format> (issues and comments on the spec go here) |
-| npm | `@threadready/oef` |
-| Rust | `oef-codec` on crates.io ([`rust/`](./rust/README.md)) |
+| npm | `@threadready/oef`: not on the public registry yet; install from the repository (`npm install github:LambdaCoffieLLC/open-embroidery-format`, which builds it) |
+| Rust | `oef-codec` ([`rust/`](./rust/README.md)): not on crates.io yet; depend on it through git |
 
 The format is developed in ThreadReady's monorepo (`packages/oef`) and
 mirrored to the public repository, which holds the same files. The package

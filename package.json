@@ -50,6 +50,7 @@
     "dev": "tsc -w --preserveWatchOutput",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "prepare": "tsc",
     "prepublishOnly": "npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {

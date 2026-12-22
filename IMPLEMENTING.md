@@ -131,8 +131,8 @@ TypeScript reader.
 
 | Language | Where | Covers |
 |---|---|---|
-| TypeScript / JavaScript | [`src/`](./src) (npm `@threadready/oef`), zero dependencies, browsers and Node 18+ | read, write, validate (levels 1, 2 and 4; no stitch generator) |
-| Rust | [`rust/`](./rust/README.md) (crate `oef-codec`), `no_std` | read, write, validate, as the TypeScript |
+| TypeScript / JavaScript | [`src/`](./src) (`@threadready/oef`, not on npm yet), zero dependencies, browsers and Node 18+ | read, write, validate (levels 1, 2 and 4; no stitch generator) |
+| Rust | [`rust/`](./rust/README.md) (crate `oef-codec`, not on crates.io yet), `no_std` | read, write, validate, as the TypeScript |
 | Python | [`examples/python/oef_read.py`](./examples/python/oef_read.py) | level 1 reading |
 
 ## Checking your files
