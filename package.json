@@ -1,0 +1,64 @@
+{
+  "name": "@threadready/oef",
+  "version": "0.1.0",
+  "description": "Open Embroidery Format (OEF): specification, JSON schemas and a zero-dependency reference reader, writer and validator for .oed designs and .oef fonts",
+  "license": "(Apache-2.0 AND CC-BY-4.0)",
+  "author": "LambdaCoffie LLC (https://threadready.com)",
+  "homepage": "https://threadready.com/oef",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LambdaCoffieLLC/open-embroidery-format.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LambdaCoffieLLC/open-embroidery-format/issues"
+  },
+  "keywords": [
+    "embroidery",
+    "oef",
+    "oed",
+    "open-embroidery-format",
+    "stitch",
+    "file-format"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./schemas/*.json": "./schemas/*.json"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "spec",
+    "examples",
+    "LICENSE",
+    "README.md",
+    "IMPLEMENTING.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc -w --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "ajv": "^8.20.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

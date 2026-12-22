@@ -1,0 +1,126 @@
+{
+  "unitsPerMm": 10,
+  "hoop": { "id": "generic/130x180", "name": "5x7", "width": 1300, "height": 1800, "shape": "rectangle" },
+  "bounds": [-500, -700, 500, 700],
+  "fabric": { "type": "woven", "name": "Cotton twill" },
+  "stabilizer": { "type": "tearaway" },
+  "machine": { "maxStitchLength": 121, "trimJumpLength": 30 },
+  "threads": [
+    { "id": "t1", "color": "#1F3A93", "name": "Navy", "brand": "Isacord", "line": "40", "code": "3554", "weight": 40, "material": "polyester", "needle": 1 },
+    { "id": "t2", "color": "#FFFFFF", "name": "White", "brand": "Isacord", "line": "40", "code": "0015", "weight": 40, "material": "polyester", "needle": 2 }
+  ],
+  "defaults": {
+    "run": { "stitchLength": 25 },
+    "satin": { "spacing": 4, "underlay": [{ "type": "center" }], "compensation": { "absolute": 2 } },
+    "fill": { "pattern": "tatami", "spacing": 4, "stitchLength": 35, "angle": 45 },
+    "applique": { "stops": "placement" },
+    "tieIn": { "type": "lock", "length": 5, "count": 3 },
+    "tieOut": { "type": "lock", "length": 5, "count": 3 }
+  },
+  "objects": [
+    {
+      "id": "border",
+      "type": "run",
+      "name": "Border",
+      "thread": "t1",
+      "path": "M -500 -700 L 500 -700 L 500 700 L -500 700 Z",
+      "entry": [-500, -700],
+      "exit": [-500, -700],
+      "params": { "style": "running", "stitchLength": 25, "repeats": 3 }
+    },
+    {
+      "id": "column",
+      "type": "satin",
+      "name": "Column",
+      "thread": "t1",
+      "rails": ["M -300 -500 L -300 -200", "M -260 -500 L -260 -200"],
+      "rungs": [[-300, -500, -260, -500], [-300, -350, -260, -340], [-300, -200, -260, -200]],
+      "params": { "spacing": 4, "split": { "maxLength": 70, "mode": "staggered" }, "shortStitching": true },
+      "underlay": [{ "type": "center", "stitchLength": 25 }, { "type": "zigzag", "spacing": 20, "inset": 4 }],
+      "compensation": { "absolute": 2, "percent": 10 },
+      "tieIn": { "type": "lock", "length": 5, "count": 3 },
+      "trimAfter": true
+    },
+    {
+      "id": "panel",
+      "type": "fill",
+      "name": "Panel with window",
+      "thread": "t2",
+      "shape": "M -200 -500 L 200 -500 L 200 -200 L -200 -200 Z M -100 -400 L -100 -300 L 100 -300 L 100 -400 Z",
+      "fillRule": "evenodd",
+      "params": { "pattern": "tatami", "angle": 45, "spacing": 4, "stitchLength": 35, "rowOffset": 0.25, "minStitchLength": 10 },
+      "underlay": [{ "type": "edge", "inset": 5 }, { "type": "tatami", "angle": 135, "spacing": 20 }]
+    },
+    {
+      "id": "patch",
+      "type": "applique",
+      "name": "Round patch",
+      "thread": "t1",
+      "shape": "M 0 -100 C 110 -100 200 -10 200 100 C 200 210 110 300 0 300 C -110 300 -200 210 -200 100 C -200 -10 -110 -100 0 -100 Z",
+      "params": {
+        "placement": { "stitchLength": 25 },
+        "tackDown": { "style": "zigzag", "width": 15, "spacing": 15 },
+        "cover": { "style": "satin", "width": 35, "spacing": 4 },
+        "stops": "placement"
+      },
+      "stopBefore": true
+    },
+    {
+      "id": "name",
+      "type": "lettering",
+      "name": "Name",
+      "thread": "t1",
+      "text": "LIT",
+      "font": { "family": "OEF Sample Block", "style": "Regular" },
+      "size": 150,
+      "layout": { "kind": "line", "align": "center", "origin": [0, 550], "letterSpacing": 0.02 },
+      "letters": [{ "index": 1, "thread": "t2" }],
+      "layerThreads": { "L1": "t1" },
+      "stitches": {
+        "generator": { "name": "@threadready/oef example", "version": "0.1.0" },
+        "sourceDigest": "sha256:88e405449f12c2da52605d75232b46ec2cd02f5f63675e130fe8d411321f880b",
+        "ops": [
+          { "op": "color", "thread": "t1" },
+          { "op": "jump", "xy": [-140, 400] },
+          { "op": "stitch", "xy": [-140, 400, -140, 450, -140, 500, -140, 550, -120, 550, -80, 550] },
+          { "op": "trim" },
+          { "op": "color", "thread": "t2" },
+          { "op": "jump", "xy": [-20, 550] },
+          { "op": "stitch", "xy": [-20, 550, -20, 500, -20, 450, -20, 400] },
+          { "op": "trim" },
+          { "op": "color", "thread": "t1" },
+          { "op": "jump", "xy": [40, 400] },
+          { "op": "stitch", "xy": [40, 400, 90, 400, 140, 400, 90, 400, 90, 450, 90, 500, 90, 550] },
+          { "op": "trim" }
+        ]
+      }
+    },
+    {
+      "id": "logo",
+      "type": "group",
+      "name": "Logo",
+      "transform": [0.8, 0, 0, 0.8, 300, -600],
+      "children": [
+        { "id": "logo-line", "type": "run", "thread": "t2", "path": "M 0 0 L 100 0", "params": { "style": "bean", "repeats": 3 } },
+        { "id": "logo-bar", "type": "satin", "thread": "t2", "centerline": "M 0 40 Q 50 20 100 40", "width": 30 }
+      ]
+    },
+    {
+      "id": "imported",
+      "type": "stitches",
+      "name": "Imported block",
+      "thread": "t2",
+      "stitches": {
+        "ops": [
+          { "op": "color", "thread": "t2" },
+          { "op": "jump", "xy": [400, 400] },
+          { "op": "stitch", "xy": [400, 400, 425, 400, 450, 400, 475, 400, 475, 425, 450, 425] },
+          { "op": "stop", "reason": "operator", "message": "Check the tension" },
+          { "op": "stitch", "xy": [425, 425, 400, 425] },
+          { "op": "trim" }
+        ]
+      }
+    }
+  ],
+  "extensions": { "example.viewer": { "grid": 100, "showHoop": true } }
+}

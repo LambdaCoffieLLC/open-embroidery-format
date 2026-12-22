@@ -1,0 +1,1196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oef:0.1:schema:common",
+  "title": "OEF 0.1 common definitions",
+  "description": "Definitions shared by the OEF 0.1 design and font schemas (SPEC.md §4-§6). Objects are open: members this schema does not list are allowed, because editors must preserve them. Object types and stitch ops this schema does not know validate against the generic definitions only. SPEC.md is normative where the two differ.",
+  "$defs": {
+    "id": {
+      "description": "SPEC.md §4.5: 1 to 128 characters, no control characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+    },
+    "digest": {
+      "description": "SPEC.md §4.8.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "dateTime": {
+      "description": "RFC 3339 date-time.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-]\\d{2}:\\d{2})$"
+    },
+    "namespace": {
+      "description": "SPEC.md §7.1.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+    },
+    "extensions": {
+      "description": "SPEC.md §7.2: extension data keyed by namespace.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/namespace"
+      }
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "point": {
+      "description": "[x, y] in document units (SPEC.md §4.7).",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "box": {
+      "description": "[minX, minY, maxX, maxY] in document units (SPEC.md §4.7).",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "transform": {
+      "description": "[a, b, c, d, e, f], SVG matrix order (SPEC.md §4.3).",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "rung": {
+      "description": "[x1, y1, x2, y2], from rail 0 to rail 1 (SPEC.md §6.4).",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "color": {
+      "description": "sRGB #RRGGBB.",
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "pathData": {
+      "description": "The strict path data subset of SPEC.md §4.4: absolute M, L, C, Q, Z, each segment with its own letter, JSON numbers.",
+      "type": "string",
+      "pattern": "^ *M[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?:[ ,]+(?:L[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|C(?:[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?){6}|Q(?:[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?){4}))*(?:[ ,]+Z)?(?:[ ,]+M[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?:[ ,]+(?:L[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|C(?:[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?){6}|Q(?:[ ,]+-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?){4}))*(?:[ ,]+Z)?)* *$"
+    },
+    "xy": {
+      "description": "Flat [x0, y0, x1, y1, ...]; an even number of entries (not checkable here), at least two.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2
+    },
+    "thread": {
+      "description": "SPEC.md §4.6.",
+      "type": "object",
+      "required": [
+        "id",
+        "color"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "name": {
+          "type": "string"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "line": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "material": {
+          "type": "string"
+        },
+        "needle": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      }
+    },
+    "stitchOp": {
+      "description": "SPEC.md §5.1. Ops this schema does not know only need a string \"op\".",
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "color"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/colorOp"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "stitch"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/stitchRunOp"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "jump"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/jumpOp"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "trim"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/trimOp"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "stop"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/stopOp"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "sequin"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/sequinOp"
+          }
+        }
+      ]
+    },
+    "colorOp": {
+      "type": "object",
+      "required": [
+        "op",
+        "thread"
+      ],
+      "properties": {
+        "op": {
+          "const": "color"
+        },
+        "thread": {
+          "type": "string"
+        }
+      }
+    },
+    "stitchRunOp": {
+      "type": "object",
+      "required": [
+        "op",
+        "xy"
+      ],
+      "properties": {
+        "op": {
+          "const": "stitch"
+        },
+        "xy": {
+          "$ref": "#/$defs/xy"
+        },
+        "applique": {
+          "type": "string",
+          "description": "The appliqué role of these penetrations: placement, tackdown or cover (SPEC.md §5.1). Absent: ordinary thread."
+        }
+      }
+    },
+    "jumpOp": {
+      "type": "object",
+      "required": [
+        "op",
+        "xy"
+      ],
+      "properties": {
+        "op": {
+          "const": "jump"
+        },
+        "xy": {
+          "$ref": "#/$defs/xy"
+        }
+      }
+    },
+    "trimOp": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "const": "trim"
+        }
+      }
+    },
+    "stopOp": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "const": "stop"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "sequinOp": {
+      "type": "object",
+      "required": [
+        "op",
+        "xy"
+      ],
+      "properties": {
+        "op": {
+          "const": "sequin"
+        },
+        "xy": {
+          "$ref": "#/$defs/xy"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "stitchProgram": {
+      "description": "SPEC.md §5. A program holds its ops inline (`ops`) or packed in a binary part (`packed`, SPEC.md §5.5), not both.",
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "ops"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "packed"
+          ]
+        }
+      ],
+      "properties": {
+        "ops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stitchOp"
+          }
+        },
+        "packed": {
+          "$ref": "#/$defs/packedRef"
+        },
+        "generator": {
+          "$ref": "#/$defs/tool"
+        },
+        "sourceDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      }
+    },
+    "packedRef": {
+      "description": "SPEC.md §5.5: the byte range of a packed program in a part with role \"stitches\".",
+      "type": "object",
+      "required": [
+        "part",
+        "offset",
+        "length"
+      ],
+      "properties": {
+        "part": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "underlay": {
+      "description": "SPEC.md §6.2.1.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "center",
+            "edge",
+            "zigzag",
+            "tatami"
+          ]
+        },
+        "inset": {
+          "type": "number"
+        },
+        "spacing": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stitchLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "angle": {
+          "type": "number"
+        }
+      }
+    },
+    "underlayList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/underlay"
+      }
+    },
+    "compensationSide": {
+      "type": "object",
+      "properties": {
+        "absolute": {
+          "type": "number"
+        },
+        "percent": {
+          "type": "number"
+        }
+      }
+    },
+    "compensation": {
+      "description": "SPEC.md §6.2.2.",
+      "type": "object",
+      "properties": {
+        "absolute": {
+          "type": "number"
+        },
+        "percent": {
+          "type": "number"
+        },
+        "left": {
+          "$ref": "#/$defs/compensationSide"
+        },
+        "right": {
+          "$ref": "#/$defs/compensationSide"
+        }
+      }
+    },
+    "tie": {
+      "description": "SPEC.md §6.2.3.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "lock",
+            "backtack"
+          ]
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "motif": {
+      "type": "object",
+      "required": [
+        "path",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pathData"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "runParams": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "enum": [
+            "running",
+            "bean",
+            "manual",
+            "motif"
+          ]
+        },
+        "stitchLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "repeats": {
+          "description": "Odd.",
+          "type": "integer",
+          "minimum": 1,
+          "not": {
+            "multipleOf": 2
+          }
+        },
+        "motif": {
+          "$ref": "#/$defs/motif"
+        }
+      }
+    },
+    "satinParams": {
+      "type": "object",
+      "properties": {
+        "spacing": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "split": {
+          "type": "object",
+          "required": [
+            "maxLength"
+          ],
+          "properties": {
+            "maxLength": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "mode": {
+              "enum": [
+                "staggered",
+                "random"
+              ]
+            }
+          }
+        },
+        "shortStitching": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fillParams": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "enum": [
+            "tatami",
+            "contour",
+            "spiral",
+            "radial",
+            "stipple",
+            "motif"
+          ]
+        },
+        "angle": {
+          "type": "number"
+        },
+        "spacing": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stitchLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "rowOffset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minStitchLength": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gradient": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "to": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "angle": {
+              "type": "number"
+            }
+          }
+        },
+        "motif": {
+          "$ref": "#/$defs/motif"
+        }
+      }
+    },
+    "appliqueParams": {
+      "type": "object",
+      "properties": {
+        "placement": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "stitchLength": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "tackDown": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "style": {
+                  "enum": [
+                    "running",
+                    "zigzag",
+                    "e-stitch"
+                  ]
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "spacing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "inset": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "cover": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "style": {
+                  "enum": [
+                    "satin",
+                    "e-stitch",
+                    "bean"
+                  ]
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "spacing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "stops": {
+          "enum": [
+            "placement",
+            "none"
+          ]
+        }
+      }
+    },
+    "defaults": {
+      "description": "SPEC.md §6.9.",
+      "type": "object",
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/runParams"
+        },
+        "satin": {
+          "$ref": "#/$defs/satinParams",
+          "type": "object",
+          "properties": {
+            "underlay": {
+              "$ref": "#/$defs/underlayList"
+            },
+            "compensation": {
+              "$ref": "#/$defs/compensation"
+            }
+          }
+        },
+        "fill": {
+          "$ref": "#/$defs/fillParams",
+          "type": "object",
+          "properties": {
+            "underlay": {
+              "$ref": "#/$defs/underlayList"
+            },
+            "compensation": {
+              "$ref": "#/$defs/compensation"
+            }
+          }
+        },
+        "applique": {
+          "$ref": "#/$defs/appliqueParams"
+        },
+        "tieIn": {
+          "$ref": "#/$defs/tie"
+        },
+        "tieOut": {
+          "$ref": "#/$defs/tie"
+        }
+      }
+    },
+    "object": {
+      "description": "SPEC.md §6. An object of a type this schema does not know validates against objectBase only.",
+      "$ref": "#/$defs/objectBase",
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "run"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/runObject"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "satin"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/satinObject"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "fill"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/fillObject"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "applique"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/appliqueObject"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "lettering"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/letteringObject"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "stitches"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/stitchesObject"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/groupObject"
+          }
+        }
+      ]
+    },
+    "objectBase": {
+      "description": "SPEC.md §6.1: members common to every object.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "thread": {
+          "type": "string"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "entry": {
+          "$ref": "#/$defs/point"
+        },
+        "exit": {
+          "$ref": "#/$defs/point"
+        },
+        "tieIn": {
+          "$ref": "#/$defs/tie"
+        },
+        "tieOut": {
+          "$ref": "#/$defs/tie"
+        },
+        "trimAfter": {
+          "type": "boolean"
+        },
+        "stopBefore": {
+          "type": "boolean"
+        },
+        "underlay": {
+          "$ref": "#/$defs/underlayList"
+        },
+        "compensation": {
+          "$ref": "#/$defs/compensation"
+        },
+        "params": {
+          "type": "object"
+        },
+        "stitches": {
+          "$ref": "#/$defs/stitchProgram"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      }
+    },
+    "runObject": {
+      "type": "object",
+      "required": [
+        "thread",
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pathData"
+        },
+        "params": {
+          "$ref": "#/$defs/runParams"
+        }
+      }
+    },
+    "satinObject": {
+      "type": "object",
+      "required": [
+        "thread"
+      ],
+      "properties": {
+        "rails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pathData"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "rungs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rung"
+          }
+        },
+        "centerline": {
+          "$ref": "#/$defs/pathData"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "params": {
+          "$ref": "#/$defs/satinParams"
+        }
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "rails"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "centerline",
+            "width"
+          ]
+        }
+      ]
+    },
+    "fillObject": {
+      "type": "object",
+      "required": [
+        "thread",
+        "shape"
+      ],
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/pathData"
+        },
+        "fillRule": {
+          "enum": [
+            "evenodd",
+            "nonzero"
+          ]
+        },
+        "params": {
+          "$ref": "#/$defs/fillParams"
+        }
+      }
+    },
+    "appliqueObject": {
+      "type": "object",
+      "required": [
+        "thread",
+        "shape"
+      ],
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/pathData"
+        },
+        "params": {
+          "$ref": "#/$defs/appliqueParams"
+        }
+      }
+    },
+    "letteringObject": {
+      "type": "object",
+      "required": [
+        "text",
+        "font",
+        "size"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "font": {
+          "type": "object",
+          "required": [
+            "family"
+          ],
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1
+            },
+            "style": {
+              "type": "string"
+            },
+            "uri": {
+              "type": "string"
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "line",
+                "arc",
+                "path"
+              ]
+            },
+            "align": {
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "origin": {
+              "$ref": "#/$defs/point"
+            },
+            "angle": {
+              "type": "number"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "path": {
+              "$ref": "#/$defs/pathData"
+            },
+            "letterSpacing": {
+              "type": "number"
+            },
+            "wordSpacing": {
+              "type": "number"
+            },
+            "lineSpacing": {
+              "type": "number"
+            },
+            "kerning": {
+              "type": "boolean"
+            }
+          }
+        },
+        "letters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "index"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "offset": {
+                "$ref": "#/$defs/point"
+              },
+              "rotate": {
+                "type": "number"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "thread": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "layerThreads": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "defaults": {
+          "$ref": "#/$defs/defaults"
+        }
+      }
+    },
+    "stitchesObject": {
+      "type": "object",
+      "required": [
+        "stitches"
+      ]
+    },
+    "groupObject": {
+      "type": "object",
+      "required": [
+        "children"
+      ],
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          }
+        }
+      }
+    }
+  }
+}

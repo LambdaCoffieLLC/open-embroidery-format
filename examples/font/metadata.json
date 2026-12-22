@@ -1,0 +1,11 @@
+{
+  "title": "OEF Sample Block",
+  "description": "A tiny hybrid alphabet (I, L, T and a left monogram form of I) used to test OEF readers. Every glyph has scalable objects; I, L and T also have stitches digitized at 1 inch.",
+  "keywords": ["example", "block", "monogram"],
+  "language": "en",
+  "authors": [{ "name": "Example Foundry", "role": "designer" }],
+  "copyright": "© 2026 LambdaCoffie LLC",
+  "license": { "spdx": "CC0-1.0" },
+  "permissions": { "commercialUse": true, "modification": true, "conversion": true, "redistribution": true },
+  "provenance": [{ "action": "created", "date": "2026-11-04T18:30:00Z", "tool": { "name": "@threadready/oef", "version": "0.1.0" } }]
+}

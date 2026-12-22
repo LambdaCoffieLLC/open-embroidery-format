@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oef:0.1:schema:manifest",
+  "title": "OEF 0.1 manifest.json",
+  "description": "SPEC.md §2.4.",
+  "type": "object",
+  "required": [
+    "oef",
+    "type",
+    "document",
+    "generator",
+    "parts"
+  ],
+  "properties": {
+    "oef": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "type": {
+      "enum": [
+        "design",
+        "font"
+      ]
+    },
+    "document": {
+      "enum": [
+        "design.json",
+        "font.json"
+      ]
+    },
+    "generator": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/tool"
+    },
+    "created": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/dateTime"
+    },
+    "modified": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/dateTime"
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "extensionsUsed": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:oef:0.1:schema:common#/$defs/namespace"
+      },
+      "uniqueItems": true
+    },
+    "extensionsRequired": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:oef:0.1:schema:common#/$defs/namespace"
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "design"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "const": "design.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "font"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "const": "font.json"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "part": {
+      "type": "object",
+      "required": [
+        "path",
+        "mediaType",
+        "role"
+      ],
+      "properties": {
+        "path": {
+          "description": "A safe entry name (SPEC.md §2.1), other than mimetype and manifest.json.",
+          "type": "string",
+          "pattern": "^(?!/)(?![\\s\\S]*\\\\)(?![\\s\\S]*\\u0000)(?!(?:[\\s\\S]*/)?\\.\\.?(?:/|$))[\\s\\S]+$",
+          "not": {
+            "enum": [
+              "mimetype",
+              "manifest.json"
+            ]
+          }
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "document",
+            "metadata",
+            "thumbnail",
+            "preview",
+            "asset",
+            "stitches",
+            "extension"
+          ]
+        },
+        "namespace": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/namespace"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "const": "extension"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "namespace"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oef:0.1:schema:font",
+  "title": "OEF 0.1 font.json",
+  "description": "SPEC.md \u00a79. Glyph and layer references, code point uniqueness and other cross-member rules are checked by the reference validator, not here.",
+  "type": "object",
+  "required": [
+    "unitsPerMm",
+    "family",
+    "kind",
+    "metrics",
+    "threads",
+    "glyphs"
+  ],
+  "properties": {
+    "unitsPerMm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "style": {
+      "type": "string"
+    },
+    "fullName": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "object",
+        "stitch",
+        "hybrid"
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "referenceHeight"
+      ],
+      "properties": {
+        "referenceHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "capHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "xHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ascender": {
+          "type": "number",
+          "minimum": 0
+        },
+        "descender": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lineGap": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "sizes": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "recommended": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "stitchSizes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stitchSize"
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "properties": {
+        "letter": {
+          "type": "number"
+        },
+        "word": {
+          "type": "number",
+          "minimum": 0
+        },
+        "line": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "threads": {
+      "description": "Colour layers; at least one.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:oef:0.1:schema:common#/$defs/thread"
+      },
+      "minItems": 1
+    },
+    "defaults": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/defaults"
+    },
+    "sizeOverrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "maxSize",
+          "defaults"
+        ],
+        "properties": {
+          "maxSize": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "defaults": {
+            "$ref": "urn:oef:0.1:schema:common#/$defs/defaults"
+          }
+        }
+      }
+    },
+    "kerning": {
+      "type": "object",
+      "required": [
+        "pairs"
+      ],
+      "properties": {
+        "pairs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kerningPair"
+          }
+        }
+      }
+    },
+    "joins": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "run"
+          ]
+        },
+        "stitchLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "fallbacks": {
+      "type": "object",
+      "properties": {
+        "case": {
+          "type": "boolean"
+        }
+      }
+    },
+    "glyphs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/glyph"
+      }
+    },
+    "extensions": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/extensions"
+    },
+    "lettering": {
+      "type": "object",
+      "description": "A font converted from a source with its own drawing model: its lettering settings and every drawing, in OEF terms (SPEC.md \u00a79.9).",
+      "required": [
+        "model",
+        "designs"
+      ],
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "designs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "objects"
+            ],
+            "properties": {
+              "objects": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "geometryPart": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "stitch",
+              "hybrid"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "not": {
+          "required": [
+            "lettering"
+          ]
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "stitchSizes"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "stitchSize": {
+      "type": "object",
+      "required": [
+        "id",
+        "height"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/id"
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "label": {
+          "type": "string"
+        },
+        "scaleRange": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "kerningPair": {
+      "description": "[leftGlyphId, rightGlyphId, value].",
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "glyph": {
+      "type": "object",
+      "required": [
+        "id",
+        "unicode"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/id"
+        },
+        "unicode": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1114111
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "form": {
+          "type": "object",
+          "required": [
+            "of",
+            "kind"
+          ],
+          "properties": {
+            "of": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            }
+          }
+        },
+        "advance": {
+          "type": "number"
+        },
+        "bounds": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/box"
+        },
+        "entry": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/point"
+        },
+        "exit": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/point"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:oef:0.1:schema:common#/$defs/object"
+          }
+        },
+        "stitches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stitchSet"
+          }
+        },
+        "extensions": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/extensions"
+        },
+        "design": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Index of the glyph's drawing in font.lettering.designs (SPEC.md \u00a79.9)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "objects"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "advance"
+            ]
+          }
+        }
+      ]
+    },
+    "stitchSet": {
+      "type": "object",
+      "required": [
+        "size",
+        "advance",
+        "program"
+      ],
+      "properties": {
+        "size": {
+          "type": "string"
+        },
+        "advance": {
+          "type": "number"
+        },
+        "bounds": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/box"
+        },
+        "entry": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/point"
+        },
+        "exit": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/point"
+        },
+        "program": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/stitchProgram"
+        },
+        "extensions": {
+          "$ref": "urn:oef:0.1:schema:common#/$defs/extensions"
+        }
+      }
+    }
+  }
+}

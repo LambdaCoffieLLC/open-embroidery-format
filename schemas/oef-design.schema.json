@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oef:0.1:schema:design",
+  "title": "OEF 0.1 design.json",
+  "description": "SPEC.md §8. Thread references, id uniqueness and other cross-member rules are checked by the reference validator, not here.",
+  "type": "object",
+  "required": [
+    "unitsPerMm",
+    "threads",
+    "objects"
+  ],
+  "properties": {
+    "unitsPerMm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "hoop": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shape": {
+          "enum": [
+            "rectangle",
+            "oval",
+            "circle",
+            "other"
+          ]
+        },
+        "rotation": {
+          "type": "number"
+        }
+      }
+    },
+    "bounds": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/box"
+    },
+    "fabric": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "woven",
+            "knit",
+            "terry",
+            "fleece",
+            "leather",
+            "cap",
+            "other"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "stabilizer": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "cutaway",
+            "tearaway",
+            "washaway",
+            "heat-away",
+            "none",
+            "other"
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "machine": {
+      "type": "object",
+      "properties": {
+        "maxStitchLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minStitchLength": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trimJumpLength": {
+          "type": "number",
+          "minimum": 0
+        },
+        "needles": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "threads": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:oef:0.1:schema:common#/$defs/thread"
+      }
+    },
+    "defaults": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/defaults"
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:oef:0.1:schema:common#/$defs/object"
+      }
+    },
+    "stitches": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/stitchProgram"
+    },
+    "extensions": {
+      "$ref": "urn:oef:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

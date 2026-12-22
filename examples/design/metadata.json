@@ -1,0 +1,18 @@
+{
+  "title": "OEF example design",
+  "description": "A small design that uses every OEF 0.1 object type: a run, a satin column with rails and rungs, a fill with a hole, an appliqué, lettering with cached stitches, a transformed group and an imported stitch block.",
+  "keywords": ["example", "test"],
+  "language": "en",
+  "authors": [{ "name": "Example Digitizer", "role": "digitizer" }],
+  "copyright": "© 2026 LambdaCoffie LLC",
+  "license": { "spdx": "CC-BY-4.0" },
+  "permissions": { "commercialUse": true, "modification": true, "conversion": true, "redistribution": true },
+  "provenance": [
+    {
+      "action": "created",
+      "date": "2026-11-04T18:30:00Z",
+      "tool": { "name": "@threadready/oef", "version": "0.1.0" },
+      "notes": "Written by hand as the reference example."
+    }
+  ]
+}
