@@ -1078,7 +1078,7 @@ export function validateFontDocument(doc: unknown): OefIssue[] {
 
     const joins = obj(c, doc, 'joins', '');
     if (joins) {
-        const type = enumValue(c, joins, 'type', '/joins', ['none', 'run']);
+        const type = enumValue(c, joins, 'type', '/joins', ['none', 'run', 'touch']);
         const len = num(c, joins, 'stitchLength', '/joins', POSITIVE);
         if (type === 'run' && len === undefined && get(joins, 'stitchLength') === undefined) c.warn('/joins', 'joins of type "run" should set stitchLength');
     }

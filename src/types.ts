@@ -679,7 +679,7 @@ export interface OefFontDocument extends OefExtensible {
     /** Glyph ids and values at `metrics.referenceHeight`. */
     kerning?: { pairs: OefKerningPair[] };
     /** Script fonts: join a glyph's exit to the next glyph's entry. */
-    joins?: { type: 'none' | 'run'; stitchLength?: Length };
+    joins?: { type: 'none' | 'run' | 'touch'; stitchLength?: Length };
     /** When a character has no glyph, use its other case's glyph. */
     fallbacks?: { case?: boolean };
     /**

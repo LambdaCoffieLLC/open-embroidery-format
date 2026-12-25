@@ -1489,7 +1489,7 @@ fn font_document(c: &mut Checker, doc: Option<&Json>) {
     }
 
     if let Some(joins) = obj(c, doc, "joins", "", false) {
-        let join_type = enum_value(c, joins, "type", "/joins", &["none", "run"], false);
+        let join_type = enum_value(c, joins, "type", "/joins", &["none", "run", "touch"], false);
         let len = num(c, joins, "stitchLength", "/joins", POSITIVE);
         if join_type == Some("run") && len.is_none() && get(joins, "stitchLength").is_none() {
             c.warn("/joins", "joins of type \"run\" should set stitchLength");

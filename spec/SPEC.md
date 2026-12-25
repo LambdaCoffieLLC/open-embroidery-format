@@ -1050,7 +1050,7 @@ reproduces the machine file's sequence exactly. It MAY instead hold one
 | `defaults` | object | no | default stitch parameters for object glyphs ([§6.9](#69-defaults)) |
 | `sizeOverrides` | array | no | [§9.7](#97-object-glyphs) |
 | `kerning` | object | no | `pairs`: `[leftGlyphId, rightGlyphId, value]`, value at `metrics.referenceHeight` |
-| `joins` | object | no | script fonts: `type` `none` (default) or `run` (join each glyph's `exit` to the next glyph's `entry` with a run of `stitchLength`) |
+| `joins` | object | no | script fonts: `type` `none` (default) or `run` (join each glyph's `exit` to the next glyph's `entry` with a run of `stitchLength`) or `touch` (the glyphs are drawn so that each meets the next: [§9.6](#96-setting-text)) |
 | `fallbacks` | object | no | `case`: when a character has no glyph, use the glyph of its other case (default false) |
 | `glyphs` | glyph[] | yes | [§9.4](#94-glyphs) |
 | `extensions` | object | no | [§7](#7-extensions) |
@@ -1165,6 +1165,12 @@ For a line of text at size `S` (`k = S / referenceHeight`):
 3. Lines are `spacing.line × S` apart (default `1.2 × S + lineGap × k`).
 4. With `joins.type: "run"`, each glyph's `exit` is joined to the next glyph's
    `entry`, in the same layer, with a run of `joins.stitchLength`.
+5. With `joins.type: "touch"`, a glyph's own strokes reach the next glyph: at
+   the spacing of step 2 its `exit` lies on or near the next glyph's `entry`.
+   Nothing is sewn between them. A renderer SHOULD NOT add space of its own
+   between the letters, and where two of one thread touch it SHOULD go on from
+   one to the next without a cut. A glyph with no `exit` or no `entry` does not
+   join on that side.
 
 Kerning pairs name glyph ids, not characters.
 
@@ -1372,6 +1378,7 @@ are reasonable values for 40 wt thread on medium fabric, in millimetres.
 | `oef.editor` | this specification | an editor's own description of each object (the shape as drawn, fills and guides the core objects lack, travel), its settings and tracing images, bound to object digests so another program's edit invalidates it | [extensions/oef.editor.md](./extensions/oef.editor.md) |
 | `oef.import` | this specification | how a font was assembled from separate stitch files: per-glyph source file, detected case and baseline | [extensions/oef.import.md](./extensions/oef.import.md) |
 | `oef.personalization` | this specification | a personalised design's fields: which object each field sews, what was entered, and the exact font files it was sewn with | [extensions/oef.personalization.md](./extensions/oef.personalization.md) |
+| `threadready.sewing` | ThreadReady | on a glyph of an `object` font: the shapes and settings ThreadReady sews the letter from, bound to the glyph's digest so another program's edit invalidates it. Version 2 marks which of density, pull compensation and underlay the font's maker set on each shape (`set`); the rest follow the height and the fabric the letter is sewn at. Version 1 marked none, and its letters keep every value they were written with. Where the thread is cut between shapes is not stored: it goes by what shows of it at the height sewn. Never required: the glyph's `objects` sew without it | none (private; read and written by ThreadReady) |
 
 To add a namespace, open an issue or pull request against this specification
 with the namespace, an owner, and a short public description of the data.
